@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>豆包工作协同桥 Doubao Work Bridge · 让 WorkBuddy 与豆包并行协同办公</title><style>
+:root{--bg:#f3f7f5;--card:#fff;--text:#16261f;--sub:#526960;--line:#dfeae5;--p:#2b9e82;--p2:#1d7862;--soft:#e5f5ee}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.7}
+a{color:var(--p2);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1100px;margin:0 auto;padding:0 22px}
+.top{position:sticky;top:0;background:rgba(243,247,245,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);z-index:5}
+.top-in{height:58px;display:flex;align-items:center;justify-content:space-between}.nav{display:flex;gap:20px;font-size:14px}.nav a{color:var(--sub)}
+.banner{margin:26px auto 10px;max-width:1100px}.banner img{width:100%;display:block;border-radius:20px;box-shadow:0 18px 40px -20px rgba(15,60,45,.25)}
+h1{font-size:34px;margin:8px 0 10px;letter-spacing:-.02em}h2{font-size:23px;margin:0 0 16px;letter-spacing:-.02em}
+.btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:20px 0 10px}
+.btn{display:inline-block;padding:12px 22px;border-radius:11px;font-weight:600;font-size:15px}
+.btn-p{background:var(--p);color:#fff}.btn-o{background:#fff;border:1px solid var(--line);color:var(--text)}
+.sec{padding:28px 0}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.fcard{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:0 3px 10px rgba(20,60,45,.03)}
+.fcard h3{margin:0 0 8px;font-size:16px}.fcard p{margin:0;color:var(--sub);font-size:14px}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;align-items:stretch}
+.step{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--p);border-radius:13px;padding:14px 12px;font-size:13px;text-align:center;position:relative}
+.step b{display:block;font-size:14px;margin-bottom:5px}.step span{color:var(--sub);font-size:12px}
+.gallery{display:grid;grid-template-columns:1fr 1fr;gap:14px}.gallery img{width:100%;border-radius:14px;border:1px solid var(--line);display:block}
+.cta{background:linear-gradient(135deg,#287f69,#1d6d58);color:#fff;border-radius:20px;padding:30px;text-align:center;margin:28px 0}
+.cta h2{color:#fff;margin-bottom:8px}.cta p{color:#d5f3e9;margin:0 0 18px}
+.foot{border-top:1px solid var(--line);padding:24px 0 34px;color:var(--sub);font-size:13px;text-align:center}
+@media(max-width:850px){.grid3{grid-template-columns:1fr}.flow{grid-template-columns:1fr}.gallery{grid-template-columns:1fr}.nav{display:none}h1{font-size:27px}}
+</style></head><body>
+<div class="top"><div class="wrap top-in"><b>∞ 豆包工作协同桥</b><div class="nav"><a href="#flow">工作原理</a><a href="#features">核心能力</a><a href="https://github.com/EricKalman/doubao-work-bridge/blob/main/docs/%E9%83%A8%E7%BD%B2%E6%8C%87%E5%8D%97.md">部署指南</a><a href="https://github.com/EricKalman/doubao-work-bridge/releases">下载</a></div></div></div>
+<div class="wrap">
+  <div class="banner"><img src="banner.svg" alt="Doubao Work Bridge Banner"></div>
+  <div style="text-align:center">
+    <p style="color:var(--sub);max-width:760px;margin:14px auto">让 WorkBuddy 主模型当「大脑」负责拆解、判断与核验，把适合外包的体力活并行交给豆包处理再取回本地产物——省积分而不削弱主模型智力。</p>
+    <div class="btns"><a class="btn btn-p" href="https://github.com/EricKalman/doubao-work-bridge/releases">下载 Windows 安装包</a><a class="btn btn-o" href="https://github.com/EricKalman/doubao-work-bridge">GitHub 源码仓库</a></div>
+    <p style="font-size:13px;color:var(--sub)">MIT License · 完全免费开源 · 后台静默执行不弹窗抢焦点</p>
+  </div>
+  <section class="sec" id="flow">
+    <h2>五步协同架构</h2>
+    <div class="flow">
+      <div class="step"><b>1. 提出需求</b><span>模型自主判断或你明确要求交给豆包</span></div>
+      <div class="step"><b>2. 大脑填参</b><span>自动补全目标 / 背景 / 输出要求 / 附件</span></div>
+      <div class="step"><b>3. 静默派发</b><span>串行建会话锁防串号 · 后台并行</span></div>
+      <div class="step"><b>4. 豆包执行</b><span>自动选模型、挂载技能/插件、读原件</span></div>
+      <div class="step"><b>5. 本地回流</b><span>正文、JSON、HTML、图片落盘供核验</span></div>
+    </div>
+  </section>
+  <section class="sec" id="features">
+    <h2>核心能力（v3.3.1）</h2>
+    <div class="grid3">
+      <div class="fcard"><h3>⚡ 薄 MCP + 本地守护进程</h3><p>工具定义精简常驻税低；升级热切换守护进程免重启 WorkBuddy；空闲 30 分钟自动退出释放资源。</p></div>
+      <div class="fcard"><h3>🎯 task_kind 自动选模型</h3><p>8 大场景优先级自动匹配豆包实时可用模型，叠加本机历史战绩账本动态降权超时率高的模型。</p></div>
+      <div class="fcard"><h3>🧩 技能 / 插件联动</h3><p>自动在豆包对话输入框挂载 HTML、PPT、长文档写作等技能标签；task_type=html 自动回收本地 .html。</p></div>
+      <div class="fcard"><h3>🛡️ 防前导句截停与续写</h3><p>长思考模型先出开场白绝不误判完成；长文断尾可用 resume_continue 在原会话续写并自动拼接。</p></div>
+      <div class="fcard"><h3>📦 局部读取与本地合并</h3><p>按小节/区间局部读取省上下文；merge 零模型消耗把多份报告拼成总文档或把 JSON 合成 CSV。</p></div>
+      <div class="fcard"><h3>🔐 安全护栏与纯本地隐私</h3><p>保守模式配额与滑块 30 分钟冷却；云端删除必须用户手动确认且本地产物永不连带删除。</p></div>
+    </div>
+  </section>
+  <div class="cta">
+    <h2>完全免费开源 · 欢迎 Star 支持</h2>
+    <p>作者与开源维护：GitHub <a href="https://github.com/EricKalman" style="color:#fff;text-decoration:underline">@EricKalman</a></p>
+    <div class="btns"><a class="btn btn-p" href="https://github.com/EricKalman/doubao-work-bridge">前往 GitHub</a><a class="btn btn-o" href="https://github.com/EricKalman/metamarker">同作者作品：体鉴 Metamarker</a></div>
+  </div>
+</div>
+<div class="foot"><div class="wrap">豆包工作协同桥 · MIT License 开源 · 第三方社区工具，与豆包/WorkBuddy 无官方隶属关系 · 模型产出请自行核验</div></div>
+</body></html>

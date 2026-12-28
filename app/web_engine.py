@@ -623,20 +623,58 @@ def switch_work_env(conn, env_keyword="云电脑"):
     return False
 
 
+def _norm_model_title(s):
+    return re.sub(r"\s+", " ", str(s or "").strip()).lower()
+
+
+def _model_title_matches(cur_title, requested):
+    """Strict title match avoiding 'MiniMax M4' matching 'MiniMax M4 高速' accidentally."""
+    c = _norm_model_title(cur_title)
+    r = _norm_model_title(requested)
+    if not c or not r:
+        return False
+    if c == r:
+        return True
+    # Allow requested partial without version suffix ONLY if exact head line matches and no 高速/turbo suffix mismatch
+    return False
+
+
 def set_model(conn, model_name):
     model_name = str(model_name or "").strip()
     if not model_name or model_name in ("默认", "保持当前", "auto_keep"):
         return {"ok": True, "skipped": True, "model": get_model_info(conn).get("model_first")}
-    cur_first = get_model_info(conn).get("model_first", "")
-    if cur_first in ("快速", "专家", ""):
-        switch_work_env(conn, "云电脑")
 
-    # Open menu and search with scroll if needed (menu items virtualized)
-    open_model_menu(conn)
-    found_pos = None
-    last_first = ""
-    for step in range(30):
-        pos = eval_js(conn, f"""
+    last_cur = get_model_info(conn).get("model_first", "")
+    for attempt in range(4):
+        cur_first = get_model_info(conn).get("model_first", "")
+        if cur_first in ("快速", "专家", "") or "对话" in str(get_model_info(conn).get("env", "")):
+            switch_work_env(conn, "云电脑")
+            time.sleep(1.0)
+
+        open_model_menu(conn)
+        time.sleep(1.2)  # give virtual menu time to mount items before scanning
+        found_pos = None
+        last_first = ""
+        for step in range(32):
+            pos = eval_js(conn, f"""
+(() => {{
+  const items = [...document.querySelectorAll('[role="menuitem"]')].filter(e => {{
+    const t = (e.innerText || '').trim();
+    const r = e.getBoundingClientRect();
+    return r.width > 0 && t && !/^推理强度|^思考强度/.test(t);
+  }});
+  const norm = s => (s || '').replace(/\\s+/g, ' ').trim().toLowerCase();
+  const target = norm({json.dumps(model_name)});
+  let hit = items.find(e => norm((e.innerText || '').split('\\n')[0]) === target);
+  if (hit) {{
+    hit.scrollIntoView({{block: 'center'}});
+  }}
+  return hit ? {{found: false, needsRemeasure: true, title: (hit.innerText||'').split('\\n')[0].trim()}} : null;
+}})()
+""")
+            if pos and pos.get("needsRemeasure"):
+                time.sleep(0.35)  # let scrollIntoView settle virtualized item positions
+                pos2 = eval_js(conn, f"""
 (() => {{
   const items = [...document.querySelectorAll('[role="menuitem"]')].filter(e => {{
     const t = (e.innerText || '').trim();
@@ -644,48 +682,56 @@ def set_model(conn, model_name):
   }});
   const norm = s => (s || '').replace(/\\s+/g, ' ').trim().toLowerCase();
   const target = norm({json.dumps(model_name)});
-  let hit = items.find(e => norm((e.innerText || '').split('\\n')[0]) === target);
-  if (!hit) hit = items.find(e => norm(e.innerText).includes(target));
-  if (hit) {{
-    hit.scrollIntoView({{block: 'nearest'}});
-    const r = hit.getBoundingClientRect();
-    return {{found: true, x: r.left + r.width/2, y: r.top + r.height/2, title: (hit.innerText || '').split('\\n')[0].trim()}};
-  }}
-  // Scroll list further down
-  const firstItem = items[0];
-  if (firstItem) {{
-    let p = firstItem.parentElement;
-    while (p) {{
-      if (p.scrollHeight > p.clientHeight + 20) {{
-        const before = p.scrollTop;
-        p.scrollTop += Math.max(100, p.clientHeight * 0.7);
-        return {{found: false, before: before, after: p.scrollTop, options: items.map(e => (e.innerText||'').split('\\n')[0].trim())}};
-      }}
-      p = p.parentElement;
-    }}
-  }}
-  return {{found: false, noScroll: true, options: items.map(e => (e.innerText||'').split('\\n')[0].trim())}};
+  const hit = items.find(e => norm((e.innerText || '').split('\\n')[0]) === target);
+  if (!hit) return null;
+  const r = hit.getBoundingClientRect();
+  if (r.width <= 0) return null;
+  return {{found: true, x: r.left + r.width/2, y: r.top + r.height/2, title: (hit.innerText || '').split('\\n')[0].trim()}};
 }})()
 """)
-        if pos and pos.get("found"):
-            found_pos = pos
-            break
-        opts = (pos or {}).get("options") or []
-        joined = "|".join(opts)
-        if joined == last_first and (not pos or pos.get("noScroll") or pos.get("before") == pos.get("after")):
-            last_first = joined
-            break
-        last_first = joined
-        time.sleep(0.35)
+                if pos2 and pos2.get("found"):
+                    found_pos = pos2
+                    break
+            # Scroll list further down
+            sc = eval_js(conn, """
+(() => {
+  const items = [...document.querySelectorAll('[role="menuitem"]')];
+  const firstItem = items[0];
+  if (!firstItem) return {before: 0, after: 0, noScroll: true};
+  let p = firstItem.parentElement;
+  while (p) {
+    if (p.scrollHeight > p.clientHeight + 20) {
+      const before = p.scrollTop;
+      p.scrollTop += Math.max(110, p.clientHeight * 0.65);
+      return {found: false, before, after: p.scrollTop, noScroll: false};
+    }
+    p = p.parentElement;
+  }
+  return {before: 0, after: 0, noScroll: true};
+})()
+""") or {}
+            if sc.get("noScroll") or sc.get("before") == sc.get("after"):
+                break
+            time.sleep(0.3)
 
-    if not found_pos:
+        if found_pos:
+            page_click_rect(conn, found_pos)
+            time.sleep(1.5)
+            close_model_menu(conn)
+            time.sleep(0.6)
+            last_cur = get_model_info(conn).get("model_first", "")
+            if _model_title_matches(last_cur, model_name):
+                return {"ok": True, "verified": True, "requested": model_name, "selected_title": last_cur, "model": last_cur, "note": f"已二次核验切换生效：{last_cur}"}
+            # Not matched: retry loop
+            time.sleep(0.8)
+            continue
+
         close_model_menu(conn)
-        return {"ok": False, "requested": model_name, "note": "未在模型下拉列表中找到指定模型，已保留当前模型。"}
-    page_click_rect(conn, found_pos)
-    time.sleep(1.2)
-    close_model_menu(conn)
-    cur = get_model_info(conn).get("model_first", "")
-    return {"ok": True, "requested": model_name, "selected_title": found_pos.get("title"), "model": cur}
+        time.sleep(0.6)
+
+    last_cur = get_model_info(conn).get("model_first", "")
+    return {"ok": False, "requested": model_name, "model": last_cur, "verified": False,
+            "note": f"指定模型「{model_name}」重试 4 次后仍未生效（当前模型为「{last_cur}」）"}
 
 
 def _run_summary_api():
@@ -1291,6 +1337,10 @@ def submit_one(spec, remaining_before=None, task_id=None):
                         target_note += "（提示：自动切工作·云电脑模式未确认成功）"
                 model_res = set_model(conn, model) if model else {"skipped": True}
                 model_used = get_model_info(conn).get("model_first", "")
+                if model and not model_res.get("skipped") and not _model_title_matches(model_used, model):
+                    return {"id": None, "ok": False, "status": "model_select_failed", "needs_login": False,
+                            "error": f"指定模型「{model}」未能切换生效（当前仍为「{model_used}」），为避免用错模型扣积分已取消发送，未向豆包发出任何消息。",
+                            "session_url": url}
 
                 # Clear editor text before skill mount
                 eval_js(conn, """
@@ -1421,7 +1471,7 @@ def submit_one(spec, remaining_before=None, task_id=None):
                     "target": target, "project_name": project_name,
                     "session_url": final_url, "session_id": cid or final_url,
                     "prompt_marker": marker, "remaining_before": remaining_before,
-                    "model_set_note": (model_res.get("note") or model_res.get("selected_title") or "") + (" | " + target_note if target_note else "") + (" | 技能/插件: " + skill_sel_note if skill_sel_note else "") + (" | " + files_note if files_note else ""),
+                    "model_set_note": ("已核验模型: " + model_used) + ((" | " + str(model_res.get("note"))) if model_res.get("note") and not model_res.get("skipped") else "") + (" | " + target_note if target_note else "") + (" | 技能/插件: " + skill_sel_note if skill_sel_note else "") + (" | " + files_note if files_note else ""),
                     "deliverables_dir": spec.get("output_dir") or cfg.get("deliverables_dir"),
                 }
                 db.insert_task(rec)

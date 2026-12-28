@@ -1,87 +1,75 @@
 <p align="center">
-  <img src="assets/logo.png" alt="Doubao Work Bridge Logo" width="112" />
-</p>
-
-<h1 align="center">豆包工作协同桥 · Doubao Work Bridge</h1>
-
-<p align="center">
-  <b>让 WorkBuddy 主模型当「大脑」，把外包子任务并行交给豆包处理，再把产物与积分数据安全带回本机</b><br/>
-  后台静默 · 持久免登 · 技能与模型联动 · 省积分而不削弱主模型智力
+  <img src="assets/banner.svg" width="100%" alt="豆包工作协同桥 Doubao Work Bridge">
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2d9c6c.svg?style=for-the-badge" alt="License MIT" /></a>
-  <img src="https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-1f6feb.svg?style=for-the-badge" alt="Platform Windows" />
-  <img src="https://img.shields.io/badge/Python-3.10%2B%20(Build)-d97706.svg?style=for-the-badge" alt="Python" />
-  <img src="https://img.shields.io/badge/Version-3.3.0-0d9488.svg?style=for-the-badge" alt="Version 3.3.0" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2f9c86?style=flat-square" alt="License MIT"></a>
+  <img src="https://img.shields.io/badge/version-3.3.1-0f766e?style=flat-square" alt="Version 3.3.1">
+  <img src="https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-0078D4?style=flat-square" alt="Platform Windows 10/11">
+  <img src="https://img.shields.io/badge/MCP%20tools-10%20tools-334155?style=flat-square" alt="10 MCP Tools">
+  <img src="https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square" alt="PRs Welcome">
 </p>
 
 <p align="center">
-  <a href="https://github.com/EricKalman/doubao-work-bridge/releases">下载安装包</a> ·
-  <a href="docs/部署指南.md">新手部署指南</a> ·
-  <a href="docs/功能与省积分说明.md">功能与省积分详解</a> ·
-  <a href="CONTRIBUTING.md">参与贡献</a> ·
-  <a href="SECURITY.md">安全报告</a> ·
-  <a href="PRIVACY.md">隐私与风险</a> ·
-  <a href="THIRD_PARTY_NOTICES.md">第三方署名</a>
+  <b>⬇️ <a href="https://github.com/EricKalman/doubao-work-bridge/releases">下载安装包 Releases</a></b> ·
+  <b>🌐 <a href="https://erickalman.github.io/doubao-work-bridge/">项目官网</a></b> ·
+  <b>🚀 <a href="docs/部署指南.md">新手部署指南</a></b> ·
+  <b>💰 <a href="docs/功能与省积分说明.md">省积分详解</a></b> ·
+  <b>🔒 <a href="PRIVACY.md">隐私政策</a></b> ·
+  <b>🤝 <a href="CONTRIBUTING.md">参与贡献</a></b>
 </p>
 
 ---
 
+## 一句话价值
 
-## 这是什么？
+> 让 WorkBuddy 主模型继续当「大脑」负责拆解与核验，把可外包的子任务并行交给豆包执行，再把产物取回本地——**省积分，不损主模型智力**。
 
-在 WorkBuddy 里处理复杂任务时，直接开子 Agent 或反复长推理会消耗较多积分；而生图、生视频、PPT 初稿、资料粗读、批量核对等体力活，交给豆包并行处理往往性价比更高。
+豆包工作协同桥（Doubao Work Bridge）是一个运行在 **Windows 10 / 11** 本地的双 Agent 协同工具：WorkBuddy 侧只保留一层超薄 MCP 壳，实际调度由本地常驻守护进程（Daemon）完成，通过专用持久 Edge（CDP 后台标签，与你日常浏览器隔离）静默执行。产物自动下载回你的本地目录并写入 SQLite 历史库，**不弹窗、不抢焦点、不上传任何第三方服务器**。
 
-**豆包工作协同桥（Doubao Work Bridge）** 是一个完全在本地运行的双 Agent 协同工具：
+---
 
-- **主模型只做大脑**：WorkBuddy 模型自主判断（或按你的要求）提炼「任务目标、背景上下文、输出要求、附件路径」四要素，一次打包派发，并负责最终的科学核验、逻辑判断与代码整合。
-- **豆包并行干活**：通过专用持久 Edge 浏览器（CDP 后台标签，不弹窗、不抢焦点、与你日常浏览器隔离）把任务发往豆包主对话或项目内的云电脑并行子会话，自动选择模型、挂载技能/插件、上传本地附件原件。
-- **产物回流本机**：自动监控直到回复稳定完成，把正文、图片、视频、HTML、JSON 自动下载到你指定的本地产出目录，写入 SQLite 历史库并提供现代图形界面。
+## 核心亮点
 
-```text
-你提需求
-  ↓
-WorkBuddy 主模型（大脑：拆解、选型、核验）
-  │  自动填 question / context / output_requirement / files
-  │  可选 model 或 task_kind（自动选模型）、skill / plugin
-  ▼
-薄 MCP 壳 / CLI ──► 本地常驻守护进程（127.0.0.1，令牌鉴权）
-  │                    │  跨进程串行建会话锁（杜绝路由串号）+ 并行等回复
-  │                    ▼
-  │              专用持久 Edge（后台 CDP，免反复扫码）
-  │                    ├─► 豆包子会话 A（评审 / K3.2 Flash）
-  │                    ├─► 豆包子会话 B（检索 / DeepSeek V4.1 Flash）
-  │                    └─► 豆包子会话 C（生图 / 生视频 / HTML / 读 PDF）
-  ▼
-本地文件回流（回复全文.md / output.json / output.html / 图片视频）
-  ↓
-WorkBuddy 按需局部读取或本地脚本合并（不重复烧输出积分）
+| 能力 | 做了什么 | 你得到什么 |
+| :--- | :--- | :--- |
+| 🧠 **薄 MCP 壳 + 本地守护进程** | MCP 侧只做轻量转发，常驻 Daemon 负责本机调度与产物回收 | 主模型上下文不被重型脚本占用，工具面干净 |
+| 🔥 **热升级免重启** | 版本握手自动停旧拉新守护进程，升级不必重启 WorkBuddy | 换版本、调参数不打断手头工作流 |
+| 💤 **空闲自动退出** | 守护进程空闲 30 分钟自动退出，仅监听 `127.0.0.1` + 令牌鉴权 | 不占后台性能，不留僵尸进程 |
+| 🧰 **10 个精简 MCP 工具** | 派发、等待、局部读取、本地合并、状态与历史等 10 个工具 | 工具列表短，主模型不容易误选 |
+| 🎯 **`task_kind` 自动选模型 + 战绩账本** | 按 8 类任务场景自动挑选模型，用本机真实战绩对高超时/前导句率模型动态降权 | 越用越准，不稳模型自动少派 |
+| 🛡️ **模型选择严格核验** | 显式指定模型时自动重试点击并回读选中态校验，匹配不上宁可取消发送也不串台 | 你点名的模型就是实际跑的模型 |
+| 🔁 **原会话续写 + 防前导句截停** | `resume_continue` 回原会话续写并自动拼接去重；思考链签名与计划口吻联合拦截「好的，我来…」假完成 | 不重开会话重复扣费，不被开场白骗停 |
+| 🧩 **豆包技能与插件联动** | 支持指定 `skill`（HTML / PPT / 长文档 / 图片生成等）挂载技能标签，`task_type: "html"` 自动回收 `output.html` | 子任务直接交回可用的文件，而不只是聊天文本 |
+| 📎 **新版 Chromium 附件上传** | 绕开已移除的拦截接口，直接对隐藏 `<input type="file">` / 原型钩子注入本地文件 | 本地 PDF、图片原件直接传给豆包读 |
+| 🔢 **串行建会话防串台** | 跨进程互斥锁先拿正式 `/chat/<数字>` 地址再并发等回复，拒绝 `local_` 草稿地址入库 | 并发派发不漏拉、不串会话 |
+| 🗂️ **云端会话整理有安全边界** | 归档可逆；删除仅限用户在软件弹窗手动二次确认（强制 `confirm_user=True`）且先校验本地产物落盘 | 清理云端不冒数据丢失风险，本地文件永不自动删 |
+| 🛡️ **保守模式与滑块冷却** | 每小时限额、并发上限、最小间隔可调；遇滑块风控自动冻结 30 分钟并亮红灯提醒 | 长时间挂机也稳住账号安全节奏 |
+| 🎨 **6 套内联主题与协同价值看板** | 青葱森屿 / 夜樱吹雪 / 星海极光等 6 套主题离线可用；近 7 天任务、低倍率占比、节省统计看板 | 界面好看断网可用，省了多少一眼可见 |
+| 🖥️ **三种部署模式** | 覆盖升级 / 纯净重装 / 彻底重置；旧配置与旧库改名备份，绝不物理硬删 | 换机、升级、重装都不怕丢数据 |
+
+---
+
+## 架构与工作流
+
+```mermaid
+flowchart TD
+    U["你提需求"] --> A["WorkBuddy 主模型（大脑）<br/>拆解任务 · 选型 · 科学核验与代码整合"]
+    A -->|"10 个精简 MCP 工具 / CLI"| B["薄 MCP 壳"]
+    B -->|"本机 127.0.0.1 RPC 令牌鉴权"| C["常驻守护进程 Daemon<br/>热升级 · 保守模式门控 · 串行建会话锁"]
+    C --> D["专用持久 Edge 浏览器<br/>CDP 后台标签 · 持久免登"]
+    D --> E1["豆包子会话 A<br/>评审 / 写作"]
+    D --> E2["豆包子会话 B<br/>检索 / 验算"]
+    D --> E3["豆包子会话 C<br/>HTML / 生图 / 读 PDF"]
+    E1 --> F["本地产物回流<br/>回复全文.md · output.json · output.html · 媒体文件"]
+    E2 --> F
+    E3 --> F
+    F -->|"按需局部读取 / 本地零模型合并"| A
 ```
 
----
-
-## 核心特性
-
-- **省积分且不牺牲主模型智力**
-  - 薄 MCP 工具描述精简；支持**纯 Skill 最省模式**（0 MCP 工具定义常驻开销）。
-  - 一次批量派发 + 桥内等完（单次预算封顶 240 秒），避免主模型频繁醒来轮询。
-  - **局部读取**（按小节/行/字数区间精准取片段）与**本地零模型合并**（拼 Markdown 总报告、JSON 合 CSV），主模型不必复述几千字全文。
-- **Agent 级任务编排**
-  - 自动填写四要素并校验完整度；支持 `target: "project"` 在项目内开独立并行子会话。
-  - **自动选模型 `task_kind`**：内置 `retrieval / script / draft / review / math_hard / vision / doc_read / deep_plan` 场景候选顺序，结合本机**模型战绩账本**（真实超时率、前导句率）动态降权不稳模型。
-  - **豆包技能与插件联动**：指定 `skill`（如 `HTML`、`PPT`、`长文档写作`、`图片生成`）或 `plugin`，在发送前自动在豆包对应对话输入框挂载技能标签（chip）；`task_type: "html"` 还会自动回收本地 `output.html`。
-- **稳定性与防误判（实战打磨）**
-  - 跨进程串行建会话锁：先拿到 `/chat/<纯数字>` 正式地址再并发等回复，拒绝 `local_` 草稿地址入库，防漏拉、防串台。
-  - **前导句防截停**：深度思考模型（如 Kimi Pro 系）先输出几十字计划开场白时绝不误判完成；分离追踪思考链增长与停止按钮，前导句返回 `suspicious_short_reply` 可继续 `wait`。
-  - **`resume_continue` 原会话续写**：长文截断/卡死时回到原会话续写并自动拼接去重，不重开新会话重复扣费；附防卡死看护（只提醒不乱花钱，自动续写可选关闭）。
-  - **新版 Chromium 附件上传**：绕开已移除的 `DOM.setInterceptFileChooserDialog`，直接对隐藏 `<input type="file">` 注入，或使用原型 click 钩子 + `objectId` 注入（云电脑模式同样支持）。
-- **云端会话整理与数据安全**
-  - 扫描本桥登记的「超过 N 天未使用」会话（自动排除主对话与手动聊天的会话）。
-  - **归档**可逆恢复；**删除**必须由用户在软件弹窗手动确认（后端强制 `confirm_user=True`），删除前强制本地产物落盘校验；云端删除后**本地文件和历史库 100% 保留**。
-- **保护账号安全**：可选**保守模式**（每小时限额、并发上限、最小建会话间隔）；一旦遇到人机滑块验证自动触发 **30 分钟冷却保护** 并亮红灯提醒，绝不硬冲风控。
-- **跨电脑易部署**：一键脚本支持**覆盖升级**（保留全部配置/登录/历史）、**纯净重装**（改名备份旧配置与 Cookie 后重置）、**彻底重置**三种方式；兼容 OneDrive 桌面重定向、高分屏 DPI、动态 CDP 端口与多进程复用。
-- **好看的仪表盘**：顶部一体化导航、6 套主题场景（青葱森屿 / 夜樱吹雪 / 星海极光 / 落日熔金 / 月白墨韵 / 星穹漫游，含背景剪影与粒子物理动效，断网可用）、深浅色切换，均内联实现不依赖外网字体或素材。
+- **省主模型积分**：一次 `doubao_dispatch` 批量派发多个子任务并 `wait=true` 桥内等完（单次预算封顶约 240 秒），避免主模型频繁醒来轮询。
+- **省输出上下文**：用 `doubao_get_task` 只取某个小节或几十行片段，用 `doubao_merge` 在本地把多份 Markdown 拼成带目录总报告或把 JSON 合成 CSV，**全程零模型调用**。
+- **纯 Skill 最省模式**：不想常驻任何 MCP 工具定义时，可在部署时选择「纯 Skill 模式」（0 工具定义常驻开销），仅靠本地 `SKILL.md` + EXE `--cli-file` 命令行驱动。
 
 ---
 
@@ -89,97 +77,116 @@ WorkBuddy 按需局部读取或本地脚本合并（不重复烧输出积分）
 
 ### 方式 A：直接运行打包好的软件（不需要安装 Python）
 
-1. 前往本仓库的 [**Releases 页面**](https://github.com/EricKalman/doubao-work-bridge/releases) 下载 `doubao-work-bridge-vX.Y.Z-windows-setup.zip`（如有提供预编译附件）；或者克隆本仓库后按下方「从源码构建」一键生成同样的安装包。
-2. **完整解压 ZIP** 到任意普通文件夹（不要直接在压缩包预览里双击运行）。
-3. 双击 **`一键部署到WorkBuddy.bat`**（默认覆盖升级）；如果想尽量节省 MCP 工具定义上下文，双击 **`纯Skill最省模式-部署.bat`**。
+1. 前往 [**Releases 页面**](https://github.com/EricKalman/doubao-work-bridge/releases) 下载 `doubao-work-bridge-vX.Y.Z-windows-setup.zip`（可用同页 `.sha256.txt` 校验完整性）。
+2. **完整解压 ZIP** 到任意本地目录（不要直接在压缩包预览里双击运行）。
+3. 双击 zip 根目录下的 **`一键部署到WorkBuddy.bat`**（默认覆盖升级）；如果想尽量节省 MCP 工具定义上下文，双击 **`纯Skill最省模式-部署.bat`**。
 4. 弹出「部署完成」提示后，**彻底退出并重启一次 WorkBuddy**（包括右下角托盘图标），使 MCP 连接器加载本工具。
-5. 双击桌面新生成的 **「豆包工作协同桥」** 图标打开仪表盘：
-   - 在「设置与额度」点击 **打开登录窗口**，扫码登录一次你自己的豆包账号（之后会长期持久免登）；
+5. 双击桌面新生成的「豆包工作协同桥」图标打开仪表盘：
+   - 在「设置与额度」点击 **打开登录窗口**，扫码登录一次你自己的豆包账号（之后长期持久免登）；
    - 可选：点击 **「读取我的项目」** 绑定你自己的豆包项目（不绑定则默认发往普通主对话），设置你的**默认产出保存目录**。
 
-> **Windows SmartScreen 提示**：开源代码未购买商业代码签名证书，若出现蓝色提示，点击「更多信息 → 仍要运行」即可。你也可以选择下方「从源码构建」在本机亲自编译。
+> **Windows SmartScreen 提示**：开源代码未购买商业代码签名证书，若出现蓝色提示，点击「更多信息 → 仍要运行」即可。也可以选择下方「从源码构建」在本机亲自编译。
 
-### 方式 B：从源码构建（推荐开发者）
+### 方式 B：从源码构建（开发者）
 
-要求：**Windows 10/11**、系统自带 **Microsoft Edge**（或 Chrome）、**Python 3.10+**（构建机需联网安装 PyInstaller 和 `websocket-client`）。
+环境：**Windows 10/11**、系统自带 **Microsoft Edge**（或 Chrome）、**Python 3.10+**（构建机需联网安装 PyInstaller 和 `websocket-client`）。
 
 ```bash
 git clone https://github.com/EricKalman/doubao-work-bridge.git
 cd doubao-work-bridge
-
-# 双击 build.bat，或命令行执行：
 python build.py
 ```
 
-`build.py` 会自动创建隔离的 `.venv`、安装构建依赖、把 `assets/icon_parts/*.b64` **字节级还原为 `icon.ico`**、运行 PyInstaller 打包，并在 `dist/` 下产出：
+`build.py` 会自动创建隔离 `.venv`、安装依赖、还原 `icon.ico` 并用 PyInstaller 打包，在 `dist/` 下产出 `DoubaoWorkBridge.exe` 与干净的通用安装 zip（附 sha256）。然后在 `dist/` 解压 zip 按方式 A 部署即可。
 
-- `DoubaoWorkBridge.exe`（单文件可执行程序，内嵌图标）
-- `doubao-work-bridge-v<版本号>-windows-setup.zip`（可直接发给别人使用的干净安装包 + 对应 `.sha256.txt` 校验文件）
+离线回归测试（不联网、不消耗豆包积分）：
 
-然后在 `dist/` 下解压这个 zip，按「方式 A」双击部署脚本即可。
-
----
-
-## 接入 WorkBuddy 的原理（一键部署做了什么）
-
-`--deploy`（双击一键脚本或软件内「一键部署 / 模式切换」按钮）会在你当前电脑上自动完成：
-
-1. 将 EXE 固定安装到 `%LOCALAPPDATA%\Programs\DoubaoWorkBridge\DoubaoWorkBridge.exe`（旧文件归档到 `_old_versions`，保留最近 2 份）并复制 `icon.ico`、创建桌面唯一中文快捷方式。
-2. 在你的 `~/.workbuddy/skills/doubao-work-bridge/SKILL.md` 按你当前配置生成最新使用规范（每次部署都刷新为最新模板）。
-3. **Skill + MCP 模式**：合并 `mcp.json`（先备份为 `.bak-dwb`，保留你已有的其他连接器），写入 `type: "stdio"` 条目；并在 `mcp-approvals.json` 按 WorkBuddy 本地信任哈希规则预写信任记录（免手动审批弹窗）。
-4. **纯 Skill 模式**：从 `mcp.json` 移除本桥 MCP 条目，只保留 Skill（模型通过 Bash 调用 EXE `--cli-file`），实现 0 工具定义上下文常驻。
-
-### 三种部署 / 安装模式对比
-
-| 模式 | 应用配置与豆包登录态 | 本地历史库 `history.db` | 已下载产出文件 | 命令行参数 / 脚本 |
-|---|---|---|---|---|
-| ① 覆盖升级（默认） | 保留 | 保留 | 保留 | `--deploy` / `一键部署到WorkBuddy.bat` |
-| ② 纯净重装 | 改名备份为 `.bak-时间戳` 后重置（需重新扫码） | 保留 | 保留 | `--deploy --clean` / `一键部署-纯净重装.bat` |
-| ③ 彻底重置 | 同②重置并备份 | 改名备份重建空库 | 依然保留不动 | `--deploy --fresh` |
-
-> **安全红线**：所有「重装」都只做**改名重命名备份**而非物理删除配置/数据库；已下载的图片、文档等产出文件在任何模式下都绝不删除。卸载入口只移除 WorkBuddy 的入口配置，不删你的数据。
+```bash
+python tests/test_local_suite.py
+```
 
 ---
 
-## 使用方式与工具参考
+## 三种部署模式（装到其他电脑或升级时）
 
-### 1. MCP 工具（连接器挂载后）
+在软件界面的「一键部署 / 模式切换」里可直接三选一。Windows 桌面路径自动识别（兼容 OneDrive 重定向桌面），所有「重装」只做**改名备份 `.bak-时间戳`**，绝不物理硬删，已下载的产出文件在任何模式下都**绝不删除**。
 
-连接器名称：`doubao-work-bridge`。共 10 个精简工具：
+| 模式 | 应用配置与豆包登录态 | 本地历史库 `history.db` | 已下载产出文件 | 命令行 / 脚本 |
+| :--- | :--- | :--- | :--- | :--- |
+| **① 覆盖升级**（默认，`upgrade`） | 保留 | 保留 | 保留 | `--deploy` / `一键部署到WorkBuddy.bat` |
+| **② 纯净重装**（`clean`） | 改名备份后重置（需重新扫码） | 保留 | 保留 | `--deploy --clean` / `一键部署-纯净重装.bat` |
+| **③ 彻底重置**（`full_reset`） | 同②改名备份重置 | 改名备份后重建空库 | **依然保留不动** | `--deploy --fresh` |
 
-| 工具 | 用途 | 关键参数 |
-|---|---|---|
-| `doubao_dispatch` | 派发单个或批量任务（支持桥内等完） | `question` / `tasks`、`context`、`output_requirement`、`model`、`task_kind`、`files`、`task_type`、`skill`、`target`、`wait`、`wait_seconds` |
-| `doubao_wait` | 监控取回任务（忘了 ID 可自动找回） | `task_ids` 或 `wait_latest: true`、`wait_seconds`（封顶 240） |
-| `doubao_get_task` | 读取任务详情，支持局部切片省上下文 | `task_id`、`section`、`start_line`/`line_count`、`start_char`/`max_chars`、`force_refresh` |
-| `doubao_merge` | 纯本地零模型合并产出 | `task_ids` 或 `latest_n`、`mode`（`markdown` / `json_csv`）、`title` |
-| `doubao_list_models` | 拉取实时模型、倍率与能力/成本备注 | `refresh`（建议重要任务前 `true` 强刷） |
-| `doubao_credits` | 查询豆包剩余额度与消耗明细 | 无 |
-| `doubao_bridge_status` | 登录态、绑定项目、今日统计概况 | `check_credits` |
-| `doubao_history` | 查询本地历史记录（与软件同库） | `keyword`、`status_filter`、`today_only`、`task_id` |
-| `doubao_configure` | 保存项目、产出目录、默认模型等配置 | `project_name`、`deliverables_dir` 等 |
-| `doubao_control` | 登录、打开主对话、列技能、列超期会话、归档等 | `action`（`login` / `list_skills` / `list_stale_sessions` / `archive_sessions` 等） |
+---
 
-### 2. CLI（纯 Skill 模式或脚本自动化）
+## 使用示例
 
-标准 JSON 格式为 `{"action": "动作", "args": {业务参数}}`（也兼容顶层平铺业务字段）。写入文件后执行：
+### 1. 派发一个 HTML 子任务（MCP）
+
+```json
+{
+  "tool": "doubao_dispatch",
+  "arguments": {
+    "question": "根据给定大纲写一份单文件 HTML 报告",
+    "context": "在这里粘贴你的大纲要点（自包含摘要）",
+    "output_requirement": "完整自包含的单文件 HTML，内联样式，不要输出开场白",
+    "task_type": "html",
+    "task_kind": "draft",
+    "wait": true
+  }
+}
+```
+
+### 2. 忘带任务 ID 找回最近一批，再局部读取需要的章节
+
+```json
+{ "tool": "doubao_wait", "arguments": { "wait_latest": true, "wait_seconds": 180 } }
+```
+
+```json
+{ "tool": "doubao_get_task", "arguments": { "task_id": "<task_id>", "section": "风险应对", "max_chars": 4000 } }
+```
+
+### 3. CLI 方式（纯 Skill 模式、脚本自动化或原会话续写）
+
+标准 JSON 为 `{"action": "动作", "args": {业务参数}}`（也兼容顶层平铺字段）。推荐把参数写入 JSON 文件后调用（避免 Windows 命令行转义问题）：
 
 ```bash
 DoubaoWorkBridge.exe --cli-file "参数文件路径.json"
 ```
 
-- **退出码**：`rc=0` 表示顶层 `ok: true`；`rc=1` 表示 `ok: false`（stdout 仍输出含 `error` 字段的 JSON，**失败时请勿调用 `wait`**）。
-- **超时建议**：外层 Bash 超时设为 `(wait_seconds + 90) * 1000` 毫秒，给冷启动和建会话留足余量。
+`resume_continue` 原会话续写参数示例（参数为 `task_id` 与 `instruction`）：
 
-常用 `action` 补充（除上表外）：
-- `resume_continue`：`{"action":"resume_continue","args":{"task_id":"原任务ID","wait_seconds":180}}` —— 在原会话续写并拼接。
-- `export_settings` / `import_settings`：导出 / 导入配置迁移包（仅白名单字段，不含 Cookie）。
-- `doctor`（通过 `control`）：跨电脑环境自检（浏览器路径、CDP、登录态、目录可写性）。
+```json
+{ "action": "resume_continue", "args": { "task_id": "原任务ID", "instruction": "继续，把第 3 节补齐并输出最终版", "wait_seconds": 180 } }
+```
 
-### 3. `task_kind` 自动选模型顺序（跳过即将下线与旧款 V4 Pro）
+- **退出码**：`rc=0` 表示顶层 `ok: true`；`rc=1` 表示 `ok: false`（stdout 仍输出含 `error` 的 JSON，**失败时请勿调用 `wait`**）。
+- **常用其他 `action`**：`export_settings` / `import_settings`（导出/导入配置迁移包，仅 18 项白名单字段、不含 Cookie）、`doctor`（跨电脑环境自检）。
 
-| task_kind | 适用场景 | 候选优先顺序 |
-|---|---|---|
+---
+
+## 10 个真实注册的 MCP 工具
+
+连接器名称：`doubao-work-bridge`。
+
+| # | 工具名 | 作用 | 关键参数 |
+| :-: | :--- | :--- | :--- |
+| 1 | `doubao_dispatch` | 派发单个或 `tasks` 批量任务，支持自动选型、技能联动、附件与桥内等完 | `question` / `tasks`、`context`、`output_requirement`、`model`、`task_kind`、`files`、`task_type`、`skill`、`target`、`wait` |
+| 2 | `doubao_wait` | 阻塞等待任务完成；忘带 ID 可自动找回最近一批，续等传原 ID 勿重派 | `task_ids` 或 `wait_latest: true`、`wait_seconds`（封顶 240） |
+| 3 | `doubao_get_task` | 局部读取任务详情，只取必要片段省上下文 | `task_id`、`section`、`start_line`/`line_count`、`start_char`/`max_chars`、`force_refresh` |
+| 4 | `doubao_merge` | **纯本地零模型合并**产出，不消耗任何积分 | `task_ids` 或 `latest_n`、`mode`（`markdown` / `json_csv`）、`title` |
+| 5 | `doubao_list_models` | 拉取豆包实时模型、倍率与能力/成本备注及战绩参考 | `refresh`（重要任务前建议 `true` 强刷） |
+| 6 | `doubao_credits` | 查询豆包剩余额度与消耗明细 | 无 |
+| 7 | `doubao_bridge_status` | 登录态、绑定项目、今日统计概况 | `check_credits` |
+| 8 | `doubao_history` | 查询本地历史记录（与软件同库） | `keyword`、`status_filter`、`today_only`、`task_id` |
+| 9 | `doubao_configure` | 保存项目、产出目录、默认模型等配置 | `project_name`、`deliverables_dir` 等 |
+| 10 | `doubao_control` | 登录、打开主对话、列技能、超期会话整理、部署自检 | `action`（`login` / `list_skills` / `list_stale_sessions` / `archive_sessions` / `deploy` / `doctor` 等） |
+
+### `task_kind` 自动选模型场景表
+
+| `task_kind` | 适用场景 | 候选优先顺序（再按战绩账本动态降权） |
+| :--- | :--- | :--- |
 | `retrieval` | 检索摘录 / 核对 | DeepSeek V4.1 Flash → MiMo V2.6 Flash → Kimi K3.2 Flash |
 | `script` | 脚本 / 验算 | DeepSeek V4.1 Flash → GLM 5.4 → Kimi K3.2 Flash |
 | `draft` | 中文初稿润色 | 豆包 2.2 Turbo → Qwen 3.8 Flash → Kimi K3.2 Flash |
@@ -189,76 +196,68 @@ DoubaoWorkBridge.exe --cli-file "参数文件路径.json"
 | `doc_read` | 多文档归纳 | Kimi K3.2 Flash → GLM 5.3 Flash |
 | `deep_plan` | 深度规划 | Qwen 4 Max → Kimi K3.1 Pro → Kimi K3.2 Flash |
 
-模型备注已按公开评测榜与豆包倍率更新：日常综合主力 `Kimi K3.2 Flash`（0.08x），粗活检索/验算 `DeepSeek V4.1 Flash`（0.01x，幻觉控制偏弱需交叉核对），硬核数理 `Qwen 4 Max`（0.47x），不推荐旧款 `DeepSeek V4 Pro`。
+> 模型备注已按公开评测与豆包倍率更新：日常综合主力 `Kimi K3.2 Flash`（0.08x），粗活检索/验算 `DeepSeek V4.1 Flash`（0.01x，幻觉控制偏弱须交叉核对），硬核数理 `Qwen 4 Max`（0.47x），不推荐旧款 `DeepSeek V4 Pro` 常规选用。
 
 ---
 
-## 目录结构
+## 一键部署做了什么 & 目录结构
+
+`--deploy` 会把 EXE 固定安装到 `%LOCALAPPDATA%\Programs\DoubaoWorkBridge\DoubaoWorkBridge.exe`（旧文件归档 `_old_versions` 最多留 2 份）并创建桌面中文快捷方式；刷新 `~/.workbuddy/skills/doubao-work-bridge/SKILL.md`；Skill+MCP 模式下备份后合并 `mcp.json`（保留你已有的其他连接器）并预写本地信任记录。卸载只移除入口配置，绝不删除历史库与已下载文件。
 
 ```text
 doubao-work-bridge/
-├── app/                        # 全部源码（Python）
-│   ├── main.py                 # 入口：GUI / --mcp / --cli-file / --deploy / --daemon
-│   ├── mcp_server.py           # 超薄 MCP stdio 壳（本地秒回 ping，调用转发守护进程）
-│   ├── mcp_tools.py            # 精简 MCP 工具 schema 与本地调度器
-│   ├── daemon.py               # 本地常驻守护进程（令牌鉴权、空闲自动退出）
-│   ├── daemon_client.py        # 守护进程发现、热重启、调用与安全回退客户端
-│   ├── handlers.py             # 业务层：派发、等待、选型、迁移包、模板、合并等
-│   ├── web_engine.py           # CDP 引擎：串行建会话、上传、技能挂载、监控抓取、续写
-│   ├── credits.py              # 积分额度查询与单次消耗解析
-│   ├── model_notes.py          # 模型能力/倍率/适用场景点评库
-│   ├── skill_plugin.py         # 豆包技能与插件列表读取与挂载
-│   ├── session_manager.py      # 超期会话归档/删除与本地落盘保护
-│   ├── local_tools.py          # 纯本地局部切片与零模型合并
-│   ├── guardrails.py           # 保守模式配额与风控冷却状态
-│   ├── deploy.py               # 自部署器（覆盖升级 / 纯净重装 / 彻底重置）
-│   ├── skill_template.py       # SKILL.md 生成模板
-│   ├── store.py / db.py        # 配置持久化 / SQLite 历史与战绩统计
-│   └── gui_web.py / web_ui.py  # 内嵌本地 HTTP 服务与现代仪表盘前端
-├── assets/icon_parts/          # 软件图标 base64 分片（构建时无损还原 icon.ico）
+├── app/                        # 全部 Python 源码（mcp_server / daemon / handlers / web_engine / gui_web 等）
+├── assets/                     # 图标分片（构建时无损还原 icon.ico）与 Banner
 ├── packaging/                  # 一键部署批处理脚本（纯 ASCII 防中文路径乱码）
-├── tests/test_local_suite.py   # 离线回归测试（不联网、不花豆包积分）
-├── docs/                       # 详细部署指南与功能/省积分说明
+├── tests/test_local_suite.py   # 离线回归测试（独立临时库，不发消息给豆包）
+├── docs/                       # 部署指南、省积分说明与 GitHub Pages 主页
 ├── build.py / build.bat        # 一键构建 EXE 与干净分发 zip
 └── DoubaoWorkBridge.spec       # PyInstaller 打包配置
 ```
 
-## 运行离线测试
+---
 
-```bash
-python tests/test_local_suite.py
-```
+## 常见问题与隐私边界（详细见 [PRIVACY.md](PRIVACY.md)）
 
-测试使用独立临时数据库与目录，覆盖局部读取、拼接去重、保守模式限额与冷却、迁移包白名单与盘符映射、本地合并、战绩统计与薄 MCP 回退逻辑，不会向豆包发送任何消息。
+1. **数据不出本机**：任务经你本机 Edge 直接发往豆包官方域名，不经过任何第三方中转；Cookie 只存在本机 `%APPDATA%\DoubaoWorkBridge\web-profile`，开源仓库不含任何用户数据。
+2. **为什么第三方模型上下文比官方原生短？** 豆包内第三方模型经火山方舟接入并由豆包统一接管系统提示与历史压缩；派发时把关键背景自包含提炼进 `context`，超长任务用 `target: "project"` 独立子会话隔离。
+3. **会触发人机滑块吗？** 真实鼠标轨迹 + 串行建会话已大幅降低概率，但高频并发仍可能触发平台风控。遇滑块本桥立即停止重发并冻结 30 分钟，请手动滑一次后在设置页解除冷却，高频用户建议开启「保守模式」。
+4. **云端删除会话安全吗？** AI 无权自行删除会话（后端强制要求用户在软件弹窗确认）；删除前强制校验本地产物落盘，云端删除后本地文件和历史库 100% 保留。
+5. **卸载会删掉产出文件吗？** 不会。卸载只移除 WorkBuddy 的 `mcp.json` 条目与 `SKILL.md`（原文件有 `.bak-dwb` 备份）。
 
 ---
 
-## 常见问题（FAQ）
+## 文档索引与许可证
 
-1. **为什么豆包里的第三方大模型感觉上下文比官方原生短？**
-   豆包工作的第三方模型（Kimi、DeepSeek、GLM 等）经火山方舟接入，外层由豆包统一接管系统提示、技能工具定义和历史压缩策略，并非官方 API 原始窗口直通。建议：派发时把关键背景提炼成自包含摘要放进 `context`（本软件默认要求），超长任务用 `target: "project"` 独立子会话隔离。
-2. **客户端通道能用吗？**
-   本工具以豆包标准网页版（`doubao.com/chat`）作为后台自动化通道（专用浏览器配置目录持久保存 Cookie）。桌面客户端与网页版登录同一豆包账号，云端对话记录互通。仅在你主动点「登录」或「打开主对话」时才打开可见窗口，其余全部后台静默。
-3. **会触发豆包人机验证吗？**
-   所有点击均为真实鼠标轨迹输入、带节奏停顿、串行建会话。但如果短时间大量并发触发平台风控仍可能弹滑块——本桥一旦检测到滑块会**立即停止自动重发并冻结 30 分钟冷却**，请在弹出的专用浏览器窗口手动完成一次滑块后，在设置页解除冷却。建议高频用户开启「保守模式」。
-4. **卸载会删掉我的产出文件吗？**
-   不会。卸载只移除 WorkBuddy 的 `mcp.json` 条目与 `SKILL.md`（原文件有 `.bak-dwb` 备份），绝不删除你的历史库或已下载的任何文件。
+| 文件 | 内容 |
+| :--- | :--- |
+| [docs/部署指南.md](docs/部署指南.md) | 新手部署、跨机兼容与排错 |
+| [docs/功能与省积分说明.md](docs/功能与省积分说明.md) | 功能细节与省积分机制 |
+| [CHANGELOG.md](CHANGELOG.md) | 版本变更记录 |
+| [SECURITY.md](SECURITY.md) | 安全说明与漏洞上报方式 |
+| [PRIVACY.md](PRIVACY.md) | 隐私政策与数据边界 |
+| [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) | 第三方依赖与许可声明 |
+| [LICENSE](LICENSE) | MIT 许可全文 |
 
----
-
-## 隐私与风险速览（详细见 [PRIVACY.md](PRIVACY.md)）
-
-- **数据不出本机**：所有任务经你本机 Edge 直接发往豆包官方域名；不经过任何第三方中转服务器。
-- **敏感数据本地存放**：登录 Cookie 仅保存在本机专用浏览器目录（`%APPDATA%\DoubaoWorkBridge\web-profile`），配置与历史库保存在 `%APPDATA%\DoubaoWorkBridge`；开源仓库绝不包含任何用户 Cookie、配置或历史数据。
-- **守护进程零暴露**：只监听 `127.0.0.1`，带随机令牌与来源校验，30 分钟无调用自动退出。
-- **高风险操作人工把关**：云端删除对话必须用户在软件弹窗手动确认，AI 无权自行删除；归档可随时恢复；所有重装操作改名备份而非删除。
-- **账号风控风险须知**：本工具通过浏览器自动化使用豆包网页服务，频繁并发仍可能触发豆包滑块/限流。请遵守豆包用户协议、合理使用频率（建议开启「保守模式」），切勿用于违规爬取。详见下方免责声明。
+- 本项目基于 **MIT License** 开源，是**个人开发的第三方自动化工具，与字节跳动（豆包）或腾讯（WorkBuddy）无任何官方关联或背书**。
+- 请遵守豆包平台服务条款、合理使用并发与频率（建议开启「保守模式」），切勿用于违规批量爬取。豆包页面若大改版导致适配失效，欢迎提 Issue 或 PR。
 
 ---
 
-## 许可证与免责声明
+<h3 align="center">关于作者与开源生态</h3>
 
-- 本项目基于 **MIT License** 开源，可自由使用、修改与分发（详见 [LICENSE](LICENSE)）。
-- 本项目是**个人开发的第三方自动化工具，与字节跳动（豆包）或腾讯（WorkBuddy）无任何官方关联或背书**。
-- 本工具通过浏览器自动化调用豆包网页服务，请在使用时遵守豆包平台的服务条款与使用规范，合理使用并发与频率（建议开启「保守模式」），不要用于违规批量爬取或滥用行为。
-- 本项目不构成任何模型性能或积分节省的保证；豆包页面结构若发生大改版，欢迎提交 Issue 或 PR 协助适配。
+<p align="center">
+  本项目<strong>完全免费开源</strong>，采用 <strong>MIT 许可</strong>，可自由使用、修改与再分发。<br>
+  如果它帮你省下了积分与时间，欢迎给仓库点一个 ⭐ <strong>Star</strong>，也欢迎提 Issue 与 PR。
+</p>
+
+<p align="center">
+  作者 GitHub 主页：<a href="https://github.com/EricKalman"><strong>@EricKalman</strong></a> ·
+  项目主页：<a href="https://erickalman.github.io/doubao-work-bridge/">https://erickalman.github.io/doubao-work-bridge/</a>
+</p>
+
+<p align="center">
+  <strong>同作者开源作品：体鉴 Metamarker</strong> —— 100% 本地离线、零数据上传的个人代谢与睡眠健康档案工具（Windows / Android / HarmonyOS）<br>
+  👉 <a href="https://github.com/EricKalman/metamarker">https://github.com/EricKalman/metamarker</a> ·
+  <a href="https://erickalman.github.io/metamarker/">体鉴项目主页</a>
+</p>
