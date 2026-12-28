@@ -16,7 +16,8 @@
   <b>🚀 <a href="docs/部署指南.md">新手部署指南</a></b> ·
   <b>💰 <a href="docs/功能与省积分说明.md">省积分详解</a></b> ·
   <b>🔒 <a href="PRIVACY.md">隐私政策</a></b> ·
-  <b>🤝 <a href="CONTRIBUTING.md">参与贡献</a></b>
+  <b>🤝 <a href="CONTRIBUTING.md">参与贡献</a></b> ·
+  <b>👤 <a href="https://metamarker.top/">作者个人主页</a></b>
 </p>
 
 ---
@@ -252,7 +253,8 @@ doubao-work-bridge/
 </p>
 
 <p align="center">
-  作者 GitHub 主页：<a href="https://github.com/EricKalman"><strong>@EricKalman</strong></a> ·
+  作者：<a href="https://github.com/EricKalman"><strong>@EricKalman</strong></a> ·
+  个人主页：<a href="https://metamarker.top/"><strong>https://metamarker.top/</strong></a><br>
   项目主页：<a href="https://erickalman.github.io/doubao-work-bridge/">https://erickalman.github.io/doubao-work-bridge/</a>
 </p>
 
