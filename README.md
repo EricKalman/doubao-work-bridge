@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2f9c86?style=flat-square" alt="License MIT"></a>
-  <img src="https://img.shields.io/badge/version-3.3.1-0f766e?style=flat-square" alt="Version 3.3.1">
+  <img src="https://img.shields.io/badge/version-3.3.2-0f766e?style=flat-square" alt="Version 3.3.2">
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-0078D4?style=flat-square" alt="Platform Windows 10/11">
   <img src="https://img.shields.io/badge/MCP%20tools-10%20tools-334155?style=flat-square" alt="10 MCP Tools">
   <img src="https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square" alt="PRs Welcome">
