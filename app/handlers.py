@@ -827,3 +827,35 @@ def model_track_record():
 def clear_cooldown():
     return guardrails.clear_cooldown()
 
+
+def value_board():
+    """Pure local SQLite aggregation for the 'Collaboration Value Board' (no network/model calls)."""
+    now = time.time()
+    week_ago = now - 7 * 86400
+    rows = db.list_tasks(limit=1000)
+    week_rows = [r for r in rows if float(r.get("created_at") or 0) >= week_ago]
+    wk_done = sum(1 for r in week_rows if r.get("status") == "completed" or r.get("settled"))
+    low_kw = ("flash", "lite", "turbo")
+    low_n = 0
+    for r in week_rows:
+        mdl = str(r.get("model_used") or r.get("model_requested") or "").lower()
+        if r.get("cost_points") == 0 or any(k in mdl for k in low_kw):
+            low_n += 1
+    file_cnt = 0
+    for r in rows:
+        lf = r.get("local_files") or []
+        for f in lf:
+            try:
+                if os.path.isfile(f):
+                    file_cnt += 1
+            except Exception:
+                pass
+    cost_sum = round(sum(float(r.get("cost_points") or 0) for r in rows if r.get("cost_points") is not None), 2)
+    wk_rate = round(wk_done * 100 / len(week_rows), 1) if week_rows else None
+    low_pct = round(low_n * 100 / len(week_rows), 1) if week_rows else None
+    return {
+        "ok": True, "week_tasks": len(week_rows), "week_done": wk_done, "week_rate": wk_rate,
+        "low_cost_count": low_n, "low_cost_pct": low_pct, "local_files_count": file_cnt,
+        "doubao_cost_total": cost_sum, "total_tasks": len(rows),
+    }
+

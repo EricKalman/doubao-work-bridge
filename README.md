@@ -22,7 +22,8 @@
   <a href="docs/功能与省积分说明.md">功能与省积分详解</a> ·
   <a href="CONTRIBUTING.md">参与贡献</a> ·
   <a href="SECURITY.md">安全报告</a> ·
-  <a href="PRIVACY.md">隐私与风险</a>
+  <a href="PRIVACY.md">隐私与风险</a> ·
+  <a href="THIRD_PARTY_NOTICES.md">第三方署名</a>
 </p>
 
 ---

@@ -2,7 +2,7 @@
 """Offline regression test suite for Doubao Work Bridge (zero network / zero Doubao points).
 
 Usage (source):
-    python tests/test_local_suite.py
+    C:/Users/EricKalman/miniconda3/python.exe tests/test_local_suite.py
 Tests run against an isolated temp database & config directory and clean up after themselves.
 """
 import json

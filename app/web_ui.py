@@ -736,6 +736,34 @@ body { background: var(--bg); transition: background-color .6s ease; }
 
 .tpl-chip { border-radius: 999px !important; font-size: 12px !important; }
 #cooldownBanner { max-width: 1280px; margin: 10px auto 0; padding: 10px 16px; border-radius: 10px; background: #dc2626; color: #fff; font-size: 12.5px; line-height: 1.5; }
+
+/* v3.3.1 About & Value Board polish */
+.about-pro-card { margin-top: 18px; padding: 22px 24px; }
+.about-pro-top { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.about-pro-mark { width: 48px; height: 48px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 600; color: #fff; background: var(--accent); box-shadow: 0 8px 20px -8px var(--accent); }
+.about-pro-title { font-size: 17px; font-weight: 700; letter-spacing: -.02em; display: flex; align-items: center; gap: 8px; }
+.about-pro-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.about-pro-badges span { font-size: 11px; padding: 2px 9px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); font-weight: 500; }
+.about-pro-desc { font-size: 13px; color: var(--sub); line-height: 1.75; margin: 10px 0 12px; }
+.about-pro-links { background: var(--soft); border: 1px solid var(--border); border-radius: 12px; padding: 11px 14px; font-size: 12.5px; display: flex; flex-direction: column; gap: 6px; }
+.about-pro-links .k { display: inline-block; width: 76px; color: var(--sub); font-weight: 500; }
+.about-pro-links a { color: var(--accent); text-decoration: none; font-weight: 500; }
+.about-pro-links a:hover { text-decoration: underline; }
+.about-det { margin-top: 10px; border: 1px solid var(--border); border-radius: 11px; padding: 10px 14px; background: var(--soft); }
+.about-det summary { cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--text); user-select: none; }
+.about-det-body { margin-top: 10px; font-size: 12.5px; line-height: 1.8; color: var(--sub); }
+.about-det-body p { margin: 0 0 8px; }
+.about-det-body code { font-family: var(--font-mono); font-size: 11.5px; background: var(--panel); padding: 1px 5px; border-radius: 4px; }
+.vb-card { background: linear-gradient(180deg, color-mix(in srgb, var(--accent-soft) 30%, var(--solid)), var(--solid)) !important; }
+.vb-gh-link { font-size: 11.5px; font-weight: 600; color: var(--accent); text-decoration: none; padding: 3px 10px; border-radius: 99px; background: var(--accent-soft); }
+.vb-gh-link:hover { text-decoration: none; opacity: .85; }
+.vb-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; }
+.vb-item { background: var(--soft); border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px; }
+.vb-num { font-size: 24px; font-weight: 700; color: var(--text); font-family: var(--font-mono); letter-spacing: -.03em; }
+.vb-num small { font-size: 12px; font-weight: 500; color: var(--sub); margin-left: 4px; font-family: var(--font-body); }
+.vb-label { font-size: 11.5px; color: var(--sub); margin-top: 3px; }
+@media (max-width: 1000px) { .vb-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+
 </style>
 </head>
 <body>
@@ -1201,7 +1229,42 @@ body { background: var(--bg); transition: background-color .6s ease; }
         </div>
       </div>
 
-      <div class="about-ver-line">豆包工作协同桥 <span id="aboutVerText">v3.1.0</span> · 本地双 Agent 协同工具 · 新 ∞ 环图标 · 6 套主题氛围</div>
+      <div class="card about-pro-card">
+        <div class="about-pro-top">
+          <div class="about-pro-mark">∞</div>
+          <div>
+            <div class="about-pro-title">豆包工作协同桥 <span class="tag accent" id="aboutCardVer">v3.3.1</span></div>
+            <div class="about-pro-badges"><span>完全免费</span><span>开源 MIT License</span><span>无内购 · 无广告</span><span>数据仅存本机</span></div>
+          </div>
+        </div>
+        <p class="about-pro-desc">本软件为<b>完全免费的开源社区项目</b>，不收取任何费用、不设会员或积分内购、没有任何广告。全部源代码公开在 GitHub 上，欢迎 Star 关注、交流反馈与共同维护。</p>
+        <div class="about-pro-links">
+          <div><span class="k">作者 GitHub</span><a href="https://github.com/EricKalman" target="_blank" rel="noopener">github.com/EricKalman（@EricKalman）</a></div>
+          <div><span class="k">开源仓库</span><a href="https://github.com/EricKalman/doubao-work-bridge" target="_blank" rel="noopener">github.com/EricKalman/doubao-work-bridge</a></div>
+          <div><span class="k">最新版本</span><a href="https://github.com/EricKalman/doubao-work-bridge/releases" target="_blank" rel="noopener">github.com/EricKalman/doubao-work-bridge/releases</a></div>
+        </div>
+        <div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap">
+          <a class="btn primary sm" href="https://github.com/EricKalman/doubao-work-bridge" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">前往 GitHub 给个 Star 支持</a>
+          <button class="btn sm" onclick="copyBridgeRepoUrl()">复制开源仓库链接</button>
+        </div>
+        <details class="about-det"><summary>免责声明与开源许可说明（点击展开阅读）</summary>
+          <div class="about-det-body">
+            <p><b>1. 免费与 MIT 许可：</b>本软件基于 MIT License 开源。软件按「原样（AS IS）」提供，作者与贡献者不对适销性、特定用途适用性或任何因使用软件造成的损失承担责任。二次分发或修改时请保留 LICENSE 文件中的许可声明。</p>
+            <p><b>2. 第三方非官方声明：</b>本工具为个人/社区开发的第三方自动化工具，与豆包（字节跳动）、WorkBuddy（腾讯）无任何官方隶属或背书关系。请遵守豆包与 WorkBuddy 各自的用户协议与使用规范。</p>
+            <p><b>3. 自动化与账号风险：</b>浏览器自动化存在触发平台滑块验证、限流等风控的可能。本软件内置保守模式与遇验证 30 分钟冷却保护以降低风险，但使用者应合理控制调用频率并自行承担使用风险。</p>
+            <p><b>4. 产出准确性免责：</b>豆包侧各模型输出可能存在幻觉或误差（尤其低价 Flash 模型），本工具仅负责协同传递与取回，不对模型产出内容的准确性做担保，重要结论请自行核验。</p>
+            <p><b>5. 云端会话操作：</b>归档可随时在豆包「已归档」列表恢复；云端会话删除不可恢复，软件仅在用户手动勾选并二次确认后执行，且绝不删除本机已下载的文件与历史记录。</p>
+          </div>
+        </details>
+        <details class="about-det"><summary>隐私政策（点击展开阅读）</summary>
+          <div class="about-det-body">
+            <p><b>1. 数据存储位置（全部在本机）：</b>本软件没有外部中转服务器，不收集遥测数据。你的豆包登录 Cookie 只保存在本机专用浏览器目录（<code>%APPDATA%\DoubaoWorkBridge\web-profile</code>）；任务历史与配置保存在 <code>%APPDATA%\DoubaoWorkBridge\</code>（<code>history.db</code>、<code>config.json</code>）；下载的图片、视频、文档只写入你在设置里指定的「默认产出保存目录」。</p>
+            <p><b>2. 本地通信安全：</b>后台守护进程仅监听本机回环地址 <code>127.0.0.1</code>，需随机令牌鉴权并校验请求来源，连续 30 分钟空闲自动退出；打开浏览器做后台自动化时不弹窗、不抢你的前台焦点。</p>
+            <p><b>3. 数据共享与发送：</b>你的任务文本与附件只会经由本机浏览器发往豆包官方网页（doubao.com）。使用「配置迁移包」导出时只包含白名单偏好，不含 Cookie、令牌或历史记录。</p>
+            <p><b>4. 数据清除权：</b>卸载软件不会删除你的本机产出文件与历史数据库；如需彻底清除，可在卸载后手动删除 <code>%APPDATA%\DoubaoWorkBridge</code> 文件夹（删除后该专用浏览器的豆包登录态也会一并清除）。</p>
+          </div>
+        </details>
+      </div>
     </section>
   </main>
 </div>
@@ -1317,7 +1380,7 @@ async function bootstrap() {
   const b = await api('/api/bootstrap');
   const realVer = 'v' + (b.version || '3.1.0');
   if ($('appVersionTag')) $('appVersionTag').textContent = realVer;
-  if ($('aboutVerText')) $('aboutVerText').textContent = realVer;
+  if ($('aboutCardVer')) $('aboutCardVer').textContent = realVer;
   if (typeof fillConservativeForm === 'function') fillConservativeForm(b.config);
   $('projLabel').textContent = b.config.project_name ? (b.config.project_name + ' 主对话') : '普通主对话（未绑定项目）';
   $('dirLabel').textContent = b.config.deliverables_dir || '本机默认产出目录';
@@ -2891,6 +2954,60 @@ setInterval(() => {
 // Initialize handoff cards & model ledger & conservative form on startup
 setTimeout(() => { loadHandoffCards(false); updateCooldownUI(); }, 2500);
 setInterval(() => { const p = document.querySelector('.page.active'); if (p && p.id === 'page-models' && !$('modelLedgerBox').dataset.loaded) { $('modelLedgerBox').dataset.loaded = '1'; loadModelLedger(); } }, 2000);
+
+/* ---------- v3.3.1 Value Board & About helpers ---------- */
+let _vbSig = '';
+function ensureValueBoard() {
+  if ($('valueBoardCard')) return;
+  const kpis = document.querySelector('.kpis');
+  if (!kpis || !kpis.parentNode) return;
+  const card = document.createElement('div');
+  card.id = 'valueBoardCard';
+  card.className = 'card vb-card';
+  card.style.marginBottom = '18px';
+  card.innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:10px;align-items:center">
+      <div><b style="font-size:13.5px;color:var(--text)">协同价值看板</b> <span style="font-size:11.5px;color:var(--sub)">纯本地统计 · 不花任何额外积分</span></div>
+      <a href="https://github.com/EricKalman/doubao-work-bridge" target="_blank" rel="noopener" class="vb-gh-link" title="本软件完全免费开源，欢迎 Star 支持">免费开源 · GitHub ★</a>
+    </div><div id="valueBoardBody" style="font-size:12.5px;color:var(--sub)">正在统计本地协同数据…</div>`;
+  kpis.insertAdjacentElement('afterend', card);
+}
+
+async function loadValueBoard() {
+  ensureValueBoard();
+  const body = $('valueBoardBody');
+  if (!body) return;
+  try {
+    const r = await fetch('/api/value-board').then(x => x.json());
+    if (!r || !r.ok) return;
+    const sig = JSON.stringify(r);
+    if (sig === _vbSig) return;
+    _vbSig = sig;
+    const rateTxt = r.week_rate != null ? r.week_rate + '%' : '—';
+    const lowPct = r.low_cost_pct != null ? r.low_cost_pct : 0;
+    const costTxt = r.doubao_cost_total != null ? r.doubao_cost_total + ' 积分' : '—';
+    body.innerHTML = `<div class="vb-grid">
+      <div class="vb-item"><div class="vb-num">${r.week_tasks}<small>单</small></div><div class="vb-label">近 7 天派发任务 · 完成率 ${rateTxt}</div></div>
+      <div class="vb-item"><div class="vb-num">${r.low_cost_pct != null ? r.low_cost_pct + '%' : '—'}</div><div class="vb-label">近 7 天免费/低倍率模型占比</div></div>
+      <div class="vb-item"><div class="vb-num">${r.local_files_count}<small>个</small></div><div class="vb-label">本机已落盘产物文件数</div></div>
+      <div class="vb-item"><div class="vb-num" style="font-size:20px">${costTxt}</div><div class="vb-label">累计消耗豆包侧积分（非 WorkBuddy）</div></div>
+    </div>
+    <div style="margin-top:10px"><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--sub);margin-bottom:4px"><span>体力活外包比例（免费/Flash/Turbo 档）</span><span>${lowPct}%</span></div>
+    <div style="height:6px;border-radius:99px;background:var(--soft);overflow:hidden"><div style="height:100%;width:${lowPct}%;border-radius:99px;background:var(--primary-grad, var(--accent));transition:width .5s cubic-bezier(.22,1,.36,1)"></div></div></div>`;
+  } catch (e) {}
+}
+
+function copyBridgeRepoUrl() {
+  const u = 'https://github.com/EricKalman/doubao-work-bridge';
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(() => toast('开源仓库链接已复制'), () => toast(u));
+  else toast('仓库地址：' + u);
+}
+
+setTimeout(() => { ensureValueBoard(); loadValueBoard(); }, 1600);
+setInterval(() => {
+  const p = document.querySelector('.page.active');
+  if (p && p.id === 'page-work') loadValueBoard();
+}, 20000);
+
 bootstrap();
 </script>
 </body>

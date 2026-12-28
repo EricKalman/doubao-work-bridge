@@ -234,6 +234,9 @@ class Handler(BaseHTTPRequestHandler):
                 import guardrails
                 self._json(guardrails.cooldown_status())
                 return
+            if path == "/api/value-board":
+                self._json(handlers.value_board())
+                return
             if path == "/api/model-ledger":
                 self._json(handlers.model_track_record())
                 return
