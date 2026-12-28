@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Build outputs & generated icons (icons are restored from assets/icon_parts/*.b64 by build.py)
+build/
+dist/
+icon.ico
+app-icon.png
+
+# Backups and local state
+_old_versions/
+*.prev*
+*.oldbak
+*.log
+*.tmp
+
+# Local user data & secrets — NEVER commit these
+config.json
+history.db*
+daemon-state.json
+guard-state.json
+cdp_runtime.json
+mcp-approvals.json
+web-profile/
+gui-app-profile/
+.workbuddy/
+.DS_Store
+Thumbs.db
