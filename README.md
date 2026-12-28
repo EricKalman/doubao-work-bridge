@@ -1,14 +1,33 @@
-# 豆包工作协同桥 · Doubao Work Bridge
+<p align="center">
+  <img src="assets/logo.png" alt="Doubao Work Bridge Logo" width="112" />
+</p>
 
-> 让 **WorkBuddy** 主对话里的模型当「大脑」，把适合外包的子任务自动派给 **豆包（豆包工作 / 网页版）** 并行处理，再把结果、文件和积分消耗安全地取回来——后台静默运行、持久免登、保护主模型智力并节省 WorkBuddy 积分。
+<h1 align="center">豆包工作协同桥 · Doubao Work Bridge</h1>
 
-![License](https://img.shields.io/badge/License-MIT-green.svg)
-![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-blue.svg)
-![Python](https://img.shields.io/badge/Python-3.10%2B%20(源码构建)-yellow.svg)
-![Version](https://img.shields.io/badge/Version-3.3.0-brightgreen.svg)
+<p align="center">
+  <b>让 WorkBuddy 主模型当「大脑」，把外包子任务并行交给豆包处理，再把产物与积分数据安全带回本机</b><br/>
+  后台静默 · 持久免登 · 技能与模型联动 · 省积分而不削弱主模型智力
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2d9c6c.svg?style=for-the-badge" alt="License MIT" /></a>
+  <img src="https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-1f6feb.svg?style=for-the-badge" alt="Platform Windows" />
+  <img src="https://img.shields.io/badge/Python-3.10%2B%20(Build)-d97706.svg?style=for-the-badge" alt="Python" />
+  <img src="https://img.shields.io/badge/Version-3.3.0-0d9488.svg?style=for-the-badge" alt="Version 3.3.0" />
+</p>
+
+<p align="center">
+  <a href="https://github.com/EricKalman/doubao-work-bridge/releases">下载安装包</a> ·
+  <a href="docs/部署指南.md">新手部署指南</a> ·
+  <a href="docs/功能与省积分说明.md">功能与省积分详解</a> ·
+  <a href="CONTRIBUTING.md">参与贡献</a> ·
+  <a href="SECURITY.md">安全报告</a> ·
+  <a href="PRIVACY.md">隐私与风险</a>
+</p>
 
 ---
 
+## 这是什么？
 ## 这是什么？
 
 在 WorkBuddy 里处理复杂任务时，直接开子 Agent 或反复长推理会消耗较多积分；而生图、生视频、PPT 初稿、资料粗读、批量核对等体力活，交给豆包并行处理往往性价比更高。
@@ -223,6 +242,16 @@ python tests/test_local_suite.py
    所有点击均为真实鼠标轨迹输入、带节奏停顿、串行建会话。但如果短时间大量并发触发平台风控仍可能弹滑块——本桥一旦检测到滑块会**立即停止自动重发并冻结 30 分钟冷却**，请在弹出的专用浏览器窗口手动完成一次滑块后，在设置页解除冷却。建议高频用户开启「保守模式」。
 4. **卸载会删掉我的产出文件吗？**
    不会。卸载只移除 WorkBuddy 的 `mcp.json` 条目与 `SKILL.md`（原文件有 `.bak-dwb` 备份），绝不删除你的历史库或已下载的任何文件。
+
+---
+
+## 隐私与风险速览（详细见 [PRIVACY.md](PRIVACY.md)）
+
+- **数据不出本机**：所有任务经你本机 Edge 直接发往豆包官方域名；不经过任何第三方中转服务器。
+- **敏感数据本地存放**：登录 Cookie 仅保存在本机专用浏览器目录（`%APPDATA%\DoubaoWorkBridge\web-profile`），配置与历史库保存在 `%APPDATA%\DoubaoWorkBridge`；开源仓库绝不包含任何用户 Cookie、配置或历史数据。
+- **守护进程零暴露**：只监听 `127.0.0.1`，带随机令牌与来源校验，30 分钟无调用自动退出。
+- **高风险操作人工把关**：云端删除对话必须用户在软件弹窗手动确认，AI 无权自行删除；归档可随时恢复；所有重装操作改名备份而非删除。
+- **账号风控风险须知**：本工具通过浏览器自动化使用豆包网页服务，频繁并发仍可能触发豆包滑块/限流。请遵守豆包用户协议、合理使用频率（建议开启「保守模式」），切勿用于违规爬取。详见下方免责声明。
 
 ---
 

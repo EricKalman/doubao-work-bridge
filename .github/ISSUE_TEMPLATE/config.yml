@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 安全漏洞私下上报（Private Vulnerability Reporting）
+    url: https://github.com/EricKalman/doubao-work-bridge/security/advisories/new
+    about: 安全漏洞或敏感隐私泄露风险请勿发公开 Issue，请走私密上报通道。
+  - name: 详细使用与部署文档
+    url: https://github.com/EricKalman/doubao-work-bridge/blob/main/docs/部署指南.md
+    about: 新手安装、模式切换与常见问题解答。

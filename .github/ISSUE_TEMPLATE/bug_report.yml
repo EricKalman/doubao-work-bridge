@@ -1,0 +1,49 @@
+name: Bug 报告 / Bug Report
+description: 报告软件功能异常、浏览器自动化失败或界面问题
+title: "[Bug] "
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！请在提交前确认：
+        1. 已升级到最新 Release 版本并重启过 WorkBuddy；
+        2. **已把截图或日志中的豆包昵称、豆包号、私人项目名、对话链接数字 ID 打码**（切勿贴 Cookie 或任何 Token）。
+  - type: dropdown
+    id: version
+    attributes:
+      label: 软件版本号
+      description: 可运行 EXE --selftest 或看界面右上角版本号
+      options:
+        - v3.3.0
+        - 其他版本（请在下方写明）
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Windows 版本与浏览器版本
+      placeholder: 例如 Windows 11 23H2 / Edge 131.x
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: 使用的调用方式
+      options:
+        - MCP 连接器（Skill + MCP）
+        - 纯 Skill 模式（CLI 调用）
+        - 直接在软件界面手动派发
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 问题描述与触发步骤
+      placeholder: 1. 我执行了…\n2. 期望发生…\n3. 实际发生…
+    validations:
+      required: true
+  - type: textarea
+    id: error-log
+    attributes:
+      label: 关键报错信息（已脱敏）
+      render: shell
+      placeholder: 粘贴返回 JSON 中的 error 字段即可（请勿贴含 Cookie 的请求头）

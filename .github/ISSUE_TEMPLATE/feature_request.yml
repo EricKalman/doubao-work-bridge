@@ -1,0 +1,24 @@
+name: 功能建议 / Feature Request
+description: 提出新的协同场景、模型支持、省积分或交互改进想法
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 你想解决的痛点是什么？
+      placeholder: 例如：在使用……时，每次都要手动……比较麻烦
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: 期望的实现方式或效果
+      placeholder: 描述你希望软件/模型怎么做，是否有省 WorkBuddy 积分或提速的帮助
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: 补充说明（可选）
+      placeholder: 参考案例、风险或兼容性考虑
