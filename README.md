@@ -260,4 +260,5 @@ doubao-work-bridge/
   <strong>同作者开源作品：体鉴 Metamarker</strong> —— 100% 本地离线、零数据上传的个人代谢与睡眠健康档案工具（Windows / Android / HarmonyOS）<br>
   👉 <a href="https://github.com/EricKalman/metamarker">https://github.com/EricKalman/metamarker</a> ·
   <a href="https://erickalman.github.io/metamarker/">体鉴项目主页</a>
+  <a href="https://metamarker.top/">作者个人主页</a>
 </p>
