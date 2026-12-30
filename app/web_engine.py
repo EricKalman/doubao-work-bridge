@@ -1429,28 +1429,44 @@ def submit_one(spec, remaining_before=None, task_id=None):
                     for t in ("keyDown", "keyUp"):
                         conn.call("Input.dispatchKeyEvent", {"type": t, "key": "Enter", "code": "Enter", "windowsVirtualKeyCode": 13}, timeout=10)
 
-                # Wait for Doubao SPA route to move from local_ draft to formal /chat/<digits> URL.
-                # Never persist a local_ URL as the task's session_url.
+                # Wait for Doubao SPA route to move from local_ draft to a UNIQUE formal /chat/<digits> URL.
+                # Never persist a local_ URL, initial draft CID, or a CID already claimed by another task.
+                def _is_fresh_session(u):
+                    cid_cand = _extract_conv_id(u or "")
+                    if not cid_cand:
+                        return False
+                    if init_cid and cid_cand == init_cid:
+                        return False
+                    try:
+                        if db.session_id_claimed(cid_cand, within_hours=24):
+                            return False
+                    except Exception:
+                        pass
+                    return True
+
                 cur_url = eval_js(conn, "location.href") or url
                 formal_url = ""
-                deadline = time.time() + 45
+                t_url0 = time.time()
+                deadline = t_url0 + 55
                 while time.time() < deadline:
                     time.sleep(1.0)
                     cur_url = eval_js(conn, "location.href") or cur_url
                     ed_text = eval_js(conn, r"""document.querySelector('[data-testid="chat_input_input"]')?.innerText?.trim() || document.querySelector('.ProseMirror')?.innerText?.trim() || ''""") or ""
-                    cid_now = _extract_conv_id(cur_url)
                     editor_cleared = not (ed_text and ed_text[:20] in full_prompt[:40])
-                    is_new_cid = (cid_now != init_cid) if init_cid else True
-                    if cid_now and (editor_cleared or time.time() - (deadline - 45) > 8) and (is_new_cid or target == "main"):
+                    if _is_fresh_session(cur_url) and (editor_cleared or time.time() - t_url0 > 10):
                         time.sleep(1.5)  # confirm URL is stable after replaceState
                         stable_url = eval_js(conn, "location.href") or cur_url
-                        if _extract_conv_id(stable_url) == cid_now:
+                        if _extract_conv_id(stable_url) == _extract_conv_id(cur_url) and _is_fresh_session(stable_url):
                             formal_url = stable_url
                             break
 
                 if not formal_url:
-                    # Fallback: find formal URL from sidebar active item matching our marker
-                    formal_url = _find_formal_url_in_sidebar(conn, marker, exclude_cids=[init_cid] if init_cid else [])
+                    # Fallback: locate own conversation in sidebar by distinctive opening + tail probes
+                    formal_url = _find_formal_url_in_sidebar(
+                        None, question, exclude_cids=[init_cid] if init_cid else [], outer_conn=conn
+                    )
+                if formal_url and not _is_fresh_session(formal_url):
+                    formal_url = ""
                 if not formal_url:
                     # Never persist an unverified root/local_ URL as a real dispatched task (caused P0-2 / false ghost tasks)
                     return {
@@ -1486,36 +1502,88 @@ def submit_one(spec, remaining_before=None, task_id=None):
                 pass
 
 
-def _find_formal_url_in_sidebar(conn, marker, exclude_cids=None):
-    """Search visible sidebar links for a formal /chat/<digits> conversation matching marker text."""
-    exclude_cids = set(c for c in (exclude_cids or []) if c)
+def _find_formal_url_in_sidebar(conn=None, question_text="", exclude_cids=None, outer_conn=None):
+    """Locate this task's own formal /chat/<digits> conversation in the sidebar.
+
+    Fixes v3.3.2 parallel collision bug:
+      - Never navigate the outer submit tab `conn`; always drive our own c_conn tab.
+      - Skip CIDs already bound to other recent tasks in SQLite (1 task = 1 chat CID).
+      - Match BOTH opening and tail probes of `question_text` inside the first user bubble
+        (not a shared 14-char prefix), so similar prompts never cross-match.
+    """
+    exclude_cids = set(str(c) for c in (exclude_cids or []) if c)
+    drv_conn = outer_conn or conn
+    q_norm = _compact(question_text or "")
+    if not q_norm or drv_conn is None:
+        return ""
+    # Distinctive probes: opening 20 chars, middle 20 chars, tail 22 chars
+    probes = [q_norm[:20]]
+    mid = max(0, len(q_norm) // 2 - 10)
+    probes.append(q_norm[mid:mid + 20])
+    if len(q_norm) > 22:
+        probes.append(q_norm[-22:])
+    probes = [p for p in dict.fromkeys(probes) if len(p) >= 10]
+
     try:
-        hrefs = eval_js(conn, r"""
+        hrefs = eval_js(drv_conn, r"""
 (() => {
   [...document.querySelectorAll('div[class*="project-row"] button[aria-expanded="false"]')].forEach(b => { try { b.click(); } catch(e){} });
   const links = [...document.querySelectorAll('a[href*="/chat/"]')].map(a => a.getAttribute('href')).filter(h => /\/chat\/\d{6,}/.test(h || ''));
-  return [...new Set(links)].slice(0, 12);
+  return [...new Set(links)].slice(0, 20);
 })()
 """) or []
     except Exception:
         hrefs = []
-    m_norm = _compact(marker or "")[:14]
-    if not m_norm:
-        return ""
+    cids = []
     for h in hrefs:
         cid = _extract_conv_id(h)
-        if not cid or cid in exclude_cids:
+        if not cid or cid in exclude_cids or cid in cids:
             continue
+        try:
+            if db.session_id_claimed(cid, within_hours=24):
+                continue
+        except Exception:
+            pass
+        cids.append(cid)
+
+    for cid in cids[:12]:
         c_conn, l_lock, t_id = None, None, None
         try:
-            c_conn, l_lock, t_id = open_page(None, new_tab=True, background=True)
+            c_conn, l_lock, t_id = open_page("https://www.doubao.com/chat/" + cid, new_tab=True, background=True)
             with l_lock:
-                conn.call("Page.navigate", {"url": "https://www.doubao.com/chat/" + cid}, timeout=15)
-                time.sleep(3.5)
-                found = eval_js(conn, f"((document.body ? document.body.innerText : '').replace(/\\s+/g, '').includes({json.dumps(m_norm)}))")
-                if found:
-                    cur = eval_js(conn, "location.href") or ""
-                    return cur if _extract_conv_id(cur) else "https://www.doubao.com/chat/" + cid
+                time.sleep(1.5)
+                first_user_js = r"""
+(() => {
+  const items = [...document.querySelectorAll('[data-message-id]')];
+  for (const el of items) {
+    const cls = (el.className || '').toString();
+    if (cls.includes('justify-end')) return el.innerText || '';
+  }
+  return '';
+})()
+"""
+                user_txt = eval_js(c_conn, first_user_js, timeout=20) or ""
+                u_norm = _compact(user_txt)
+                if len(u_norm) < 10:
+                    # Page may still be hydrating; one short retry
+                    time.sleep(2.0)
+                    user_txt = eval_js(c_conn, first_user_js, timeout=20) or ""
+                    u_norm = _compact(user_txt)
+                if not u_norm:
+                    continue
+                # Require opening probe + at least one independent mid/tail probe (when prompt is long enough)
+                hit_open = probes[0] in u_norm
+                extra_hits = sum(1 for p in probes[1:] if p in u_norm)
+                need_extra = 1 if len(probes) > 1 else 0
+                if hit_open and extra_hits >= need_extra:
+                    still_free = True
+                    try:
+                        if db.session_id_claimed(cid, within_hours=24):
+                            still_free = False
+                    except Exception:
+                        pass
+                    if still_free and cid not in exclude_cids:
+                        return "https://www.doubao.com/chat/" + cid
         except Exception:
             pass
         finally:

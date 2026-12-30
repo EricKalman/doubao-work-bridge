@@ -81,6 +81,91 @@ def run_all():
         assert lr["Bad Model B"]["bad_count"] == 3
         print("PASS 5. get_task slice, markdown merge & model ledger")
 
+        # 6. Session CID uniqueness guard & sidebar fallback isolation (v3.3.3 bugfix)
+        assert db.session_id_claimed("123456789012345") is False
+        db.insert_task({"id": "t-claim-a", "question": "测试占用会话 A", "title": "tA", "session_id": "123456789012345", "status": "completed"})
+        assert db.session_id_claimed("123456789012345") is True
+        assert db.session_id_claimed("123456789012345", exclude_task_id="t-claim-a") is False
+
+        class FakeOuterConn:
+            def __init__(self):
+                self.nav_calls = []
+            def call(self, method, params=None, timeout=None):
+                if method == "Page.navigate":
+                    self.nav_calls.append((method, params))
+                return {}
+
+        outer = FakeOuterConn()
+        fake_pages = {
+            "111111111111111": "请为独立开发者小王开发个人主页视觉设计稿并附带插画说明",  # K3-like other chat (claimed below)
+            "222222222222222": "请为独立开发者小李撰写个人主页的第一人称中文自我介绍文案",  # different owner chat
+            "333333333333333": "请为独立开发者小李开发个人主页视觉设计稿并附带星空插画说明",  # our target tail matches
+        }
+        db.insert_task({"id": "t-claim-b", "question": "别人的K3任务", "title": "tB", "session_id": "111111111111111", "status": "completed"})
+        hrefs_js = '["/chat/111111111111111", "/chat/222222222222222", "/chat/333333333333333"]'
+
+        orig_eval = web_engine.eval_js
+        orig_open = web_engine.open_page
+        orig_close = web_engine.close_page_by_id
+
+        class FakeChildConn:
+            def __init__(self, cid):
+                self.cid = cid
+            def call(self, method, params=None, timeout=None):
+                return {}
+
+        child_by_cid = {}
+        cur_conn_holder = {"conn": outer}
+
+        def fake_eval(c, expr, timeout=30):
+            if 'href*="/chat/"' in expr:
+                return json.loads(hrefs_js)
+            # find which fake child conn we are reading (closure bound via last opened cid on instance)
+            cid = getattr(c, "_cid", None)
+            return fake_pages.get(cid, "")
+
+        opened_map = {}
+        def fake_open(u, **kw):
+            cid = u.rstrip("/").split("/")[-1] if u else "x"
+            fc = FakeChildConn(cid)
+            fc._cid = cid
+            opened_map[id(fc)] = fc
+            return fc, threading.RLock(), "fake-" + cid
+
+        def fake_close(tid):
+            pass
+
+        import threading
+        web_engine.eval_js = fake_eval
+        web_engine.open_page = fake_open
+        web_engine.close_page_by_id = fake_close
+        try:
+            q_target = "请为独立开发者小李开发个人主页视觉设计稿并附带星空插画说明"
+            found_url = web_engine._find_formal_url_in_sidebar(None, q_target, exclude_cids=[], outer_conn=outer)
+        finally:
+            web_engine.eval_js = orig_eval
+            web_engine.open_page = orig_open
+            web_engine.close_page_by_id = orig_close
+        assert found_url.endswith("333333333333333"), f"expected own session, got {found_url}"
+        assert outer.nav_calls == [], f"outer tab must never be navigated: {outer.nav_calls}"
+
+        # Two prompts sharing the first 20+ chars but different tails must NOT cross-match
+        q1 = "请为独立开发者开发一套个人主页并编写完整代码包甲方案"
+        q2 = "请为独立开发者开发一套个人主页并撰写第一人称自我介绍文案乙方案"
+        fake_pages2 = {"222222222222222": q2}
+        fake_pages.clear(); fake_pages.update(fake_pages2)
+        web_engine.eval_js = fake_eval
+        web_engine.open_page = fake_open
+        web_engine.close_page_by_id = fake_close
+        try:
+            found2 = web_engine._find_formal_url_in_sidebar(None, q1, exclude_cids=[], outer_conn=outer)
+        finally:
+            web_engine.eval_js = orig_eval
+            web_engine.open_page = orig_open
+            web_engine.close_page_by_id = orig_close
+        assert found2 == "", f"must NOT match a chat with different tail question: {found2}"
+        print("PASS 6. session CID uniqueness & sidebar probe matching")
+
         # 6. Thin MCP must not import heavy modules at top
         sys.modules.pop("web_engine", None); sys.modules.pop("handlers", None)
         mcp_srv = importlib.import_module("mcp_server")
@@ -91,7 +176,7 @@ def run_all():
             assert mcp_srv.call_tool("doubao_history", {"limit": 2})["content"]
         finally:
             mcp_srv.daemon_client.rpc = orig_rpc
-        print("PASS 6. thin MCP heavy-import-free & local fallback")
+        print("PASS 7. thin MCP heavy-import-free & local fallback")
         print("ALL OFFLINE REGRESSION TESTS PASSED")
         return True
     finally:

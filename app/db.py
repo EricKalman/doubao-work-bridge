@@ -147,6 +147,36 @@ def _valid_columns(con):
 _COLS_CACHE = None
 
 
+def session_id_claimed(session_id, exclude_task_id=None, within_hours=24):
+    """Return True if session_id (Doubao chat CID) is already bound to another recent task.
+
+    Enforces 1 task <-> 1 chat CID uniqueness so parallel tasks can never overwrite each
+    other's results by scraping the same conversation. Runs inside submit_session_lock
+    before lock release so cross-process checks are race-free.
+    """
+    sid = str(session_id or "").strip()
+    if not sid:
+        return False
+    init_db()
+    cutoff = time.time() - float(within_hours or 24) * 3600.0
+    with _LOCK:
+        con = _conn()
+        try:
+            if exclude_task_id:
+                r = con.execute(
+                    "SELECT id FROM tasks WHERE session_id = ? AND id != ? AND created_at >= ? LIMIT 1",
+                    (sid, str(exclude_task_id), cutoff),
+                ).fetchone()
+            else:
+                r = con.execute(
+                    "SELECT id FROM tasks WHERE session_id = ? AND created_at >= ? LIMIT 1",
+                    (sid, cutoff),
+                ).fetchone()
+            return r is not None
+        finally:
+            con.close()
+
+
 def update_task(task_id, patch):
     init_db()
     if not patch:

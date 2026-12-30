@@ -7,7 +7,7 @@ import os
 import subprocess
 import tempfile
 
-APP_VERSION = "3.3.2"
+APP_VERSION = "3.3.3"
 
 DEFAULT_DELIVERABLES = os.path.join(os.path.expanduser("~"), "Documents", "豆包协同产出")
 
